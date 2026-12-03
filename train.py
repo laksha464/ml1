@@ -1,5 +1,7 @@
 import pandas as pd
 from sklearn.preprocessing import MinMaxScaler, RobustScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report
 
 df = pd.read_csv('dataset/creditcard.csv')
 
@@ -19,5 +21,8 @@ X_test, y_test = test_np[:, :-1], test_np[:, -1]
 X_val, y_val = val_np[:, :-1], val_np[:, -1]
 X_train.shape, y_train.shape, X_test.shape, y_test.shape, X_val.shape, y_val.shape
 
-print(X_train.shape, y_train.shape, X_test.shape, y_test.shape, X_val.shape, y_val.shape)
+lr_model = LogisticRegression()
+lr_model.fit(X_train, y_train)
+print(lr_model.score(X_test, y_test))
 
+print(classification_report(y_val, lr_model.predict(X_val), target_names=['Not Fraud', 'Fraud']))
