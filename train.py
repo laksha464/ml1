@@ -2,7 +2,7 @@ import pandas as pd
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import MinMaxScaler, RobustScaler
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import classification_report
+from sklearn.metrics import classification_report, average_precision_score
 from sklearn.model_selection import train_test_split
 from sklearn.compose import ColumnTransformer
 
@@ -16,10 +16,7 @@ X_temp, X_test, y_temp, y_test = train_test_split(
 X_train, X_val, y_train, y_val = train_test_split(
     X_temp, y_temp, test_size=0.1, random_state=1, stratify=y_temp
 )
-
-print(X_train.shape, y_train.shape, X_test.shape, y_test.shape, X_val.shape, y_val.shape)
-print(y_train.sum(), y_test.sum(), y_val.sum())
-
+    
 ct = ColumnTransformer(
     transformers=[
         ('time', MinMaxScaler(), ['Time']),
@@ -38,3 +35,7 @@ pipeline.fit(X_train, y_train)
 y_pred = pipeline.predict(X_val)
 
 print(classification_report(y_val, y_pred))
+
+pr_auc_proba = pipeline.predict_proba(X_val)
+pr_auc = average_precision_score(y_val, pr_auc_proba[:, 1])
+print(f"PR-AUC (Average Precision): {pr_auc:.4f}") 
